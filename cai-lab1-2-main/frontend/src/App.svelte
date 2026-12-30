@@ -1,6 +1,6 @@
 <script>
 	// U 2. vežbi zameniti ovaj URL adresom dobijenom sa Render-a
-	const API_URL = 'http://localhost:8000';
+	const API_URL = 'https://dashboard.render.com/web/srv-dcqovoijnfac7386f6kg/deploys/dep-dcqovoqjnfac7386f74g?r=2026-12-30%4023%3A11%3A35%7E2026-12-30%4023%3A14%3A47';
 
 	/** @type {{ id: number, title: string, done: boolean, priority?: string }[]} */
 let tasks = $state([]);
