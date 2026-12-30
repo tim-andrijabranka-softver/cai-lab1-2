@@ -2,8 +2,10 @@
 	// U 2. vežbi zameniti ovaj URL adresom dobijenom sa Render-a
 	const API_URL = 'http://localhost:8000';
 
-	let tasks = $state([]);
+	/** @type {{ id: number, title: string, done: boolean, priority?: string }[]} */
+let tasks = $state([]);
 	let newTitle = $state('');
+	let newPriority = $state('medium');
 	let loading = $state(true);
 	let errorMsg = $state('');
 
@@ -19,7 +21,8 @@
 		}
 	}
 
-	async function addTask(e) {
+	/** @param {SubmitEvent} e */
+async function addTask(e) {
 		e.preventDefault();
 		if (!newTitle.trim()) return;
 
@@ -27,14 +30,20 @@
 			const res = await fetch(API_URL, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ title: newTitle })
+				body: JSON.stringify({
+					title: newTitle,
+					priority: newPriority
+				})
 			});
 
-			if (res.ok) {
-				const created = await res.json();
-				tasks = [...tasks, created];
-				newTitle = '';
+			if (!res.ok) {
+				throw new Error('Greška pri dodavanju zadatka');
 			}
+
+			const created = await res.json();
+			tasks = [...tasks, created];
+			newTitle = '';
+			newPriority = 'medium';
 		} catch (err) {
 			errorMsg = 'Greška pri slanju zadatka!';
 		}
@@ -55,7 +64,16 @@
 			placeholder="Unesite novi zadatak..."
 			style="flex: 1; padding: 0.5rem;"
 		/>
-		<button type="submit" style="padding: 0.5rem 1rem; cursor: pointer;">Dodaj</button>
+
+		<select bind:value={newPriority} style="padding: 0.5rem;">
+			<option value="low">Nizak prioritet</option>
+			<option value="medium">Srednji prioritet</option>
+			<option value="high">Visok prioritet</option>
+		</select>
+
+		<button type="submit" style="padding: 0.5rem 1rem; cursor: pointer;">
+			Dodaj
+		</button>
 	</form>
 
 	{#if errorMsg}
@@ -69,6 +87,10 @@
 			{#each tasks as task (task.id)}
 				<li style="padding: 0.75rem; border-bottom: 1px solid #ddd;">
 					{task.done ? '✅' : '⏳'} {task.title}
+
+					<span style="margin-left: 0.5rem; font-size: 0.85rem; color: #555;">
+						Prioritet: {task.priority ?? 'medium'}
+					</span>
 				</li>
 			{/each}
 		</ul>
